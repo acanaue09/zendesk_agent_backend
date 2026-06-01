@@ -6,14 +6,18 @@ from typing import Any
 from src.app.integrations.zendesk import ZendeskClient
 
 
-def build_activation_open_ticket_report(client: ZendeskClient | None = None, now: datetime | None = None) -> list[dict[str, Any]]:
+def build_activation_open_ticket_report(
+    client: ZendeskClient | None = None, now: datetime | None = None
+) -> list[dict[str, Any]]:
     zendesk = client or ZendeskClient()
     reference_time = now or datetime.now(UTC)
     report = []
 
     for ticket in zendesk.search_open_activation_tickets():
         ticket_id = int(ticket["id"])
-        opened_at = _find_open_status_started_at(zendesk.get_ticket_audits(ticket_id), ticket)
+        opened_at = _find_open_status_started_at(
+            zendesk.get_ticket_audits(ticket_id), ticket
+        )
         first_contact = _find_first_contact(zendesk, ticket_id)
 
         report.append(
@@ -54,7 +58,9 @@ def main() -> None:
     print(format_activation_open_ticket_report(build_activation_open_ticket_report()))
 
 
-def _find_open_status_started_at(audits: list[dict[str, Any]], ticket: dict[str, Any]) -> datetime:
+def _find_open_status_started_at(
+    audits: list[dict[str, Any]], ticket: dict[str, Any]
+) -> datetime:
     for audit in reversed(audits):
         if _audit_sets_status_open(audit):
             return _parse_zendesk_datetime(audit["created_at"])
@@ -64,7 +70,11 @@ def _find_open_status_started_at(audits: list[dict[str, Any]], ticket: dict[str,
 
 def _audit_sets_status_open(audit: dict[str, Any]) -> bool:
     for event in audit.get("events", []):
-        if event.get("type") == "Change" and event.get("field_name") == "status" and event.get("value") == "open":
+        if (
+            event.get("type") == "Change"
+            and event.get("field_name") == "status"
+            and event.get("value") == "open"
+        ):
             return True
     return False
 

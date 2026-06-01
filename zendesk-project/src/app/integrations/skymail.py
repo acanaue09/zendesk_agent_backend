@@ -55,15 +55,31 @@ class SkymailClient:
 
             loaded_settings = settings
 
-        loaded_base_url = base_url if base_url is not None else loaded_settings.SKYMAIL_BASE_URL
-        self.base_url = (loaded_base_url or "https://api.skymail.net.br/v1").strip().rstrip("/")
-        self.api_token = api_token if api_token is not None else loaded_settings.SKYMAIL_API_TOKEN
-        self.username = username if username is not None else loaded_settings.SKYMAIL_USERNAME
-        self.password = password if password is not None else loaded_settings.SKYMAIL_PASSWORD
-        self.private_key_base64 = (
-            private_key_base64 if private_key_base64 is not None else loaded_settings.SKYMAIL_PRIVATE_KEY_BASE64
+        loaded_base_url = (
+            base_url if base_url is not None else loaded_settings.SKYMAIL_BASE_URL
         )
-        self.timeout = timeout if timeout is not None else float(loaded_settings.HTTP_TIMEOUT_SECONDS)
+        self.base_url = (
+            (loaded_base_url or "https://api.skymail.net.br/v1").strip().rstrip("/")
+        )
+        self.api_token = (
+            api_token if api_token is not None else loaded_settings.SKYMAIL_API_TOKEN
+        )
+        self.username = (
+            username if username is not None else loaded_settings.SKYMAIL_USERNAME
+        )
+        self.password = (
+            password if password is not None else loaded_settings.SKYMAIL_PASSWORD
+        )
+        self.private_key_base64 = (
+            private_key_base64
+            if private_key_base64 is not None
+            else loaded_settings.SKYMAIL_PRIVATE_KEY_BASE64
+        )
+        self.timeout = (
+            timeout
+            if timeout is not None
+            else float(loaded_settings.HTTP_TIMEOUT_SECONDS)
+        )
         self._get = get or self._httpx_get
         self._post = post or self._httpx_post
 
@@ -77,12 +93,16 @@ class SkymailClient:
             timeout=self.timeout,
         )
         if response.status_code in {401, 403}:
-            raise SkymailLookupError(f"Skymail authentication failed with HTTP {response.status_code}.")
+            raise SkymailLookupError(
+                f"Skymail authentication failed with HTTP {response.status_code}."
+            )
         response.raise_for_status()
 
         payload = response.json()
         if payload.get("success") is False:
-            raise SkymailLookupError(payload.get("message") or "Skymail returned an unsuccessful response.")
+            raise SkymailLookupError(
+                payload.get("message") or "Skymail returned an unsuccessful response."
+            )
 
         customer = self._extract_customer(payload)
         if not customer:
@@ -117,12 +137,17 @@ class SkymailClient:
             timeout=self.timeout,
         )
         if response.status_code in {401, 403}:
-            raise SkymailLookupError(f"Skymail login failed with HTTP {response.status_code}.")
+            raise SkymailLookupError(
+                f"Skymail login failed with HTTP {response.status_code}."
+            )
         response.raise_for_status()
 
         payload = response.json()
         if payload.get("success") is False:
-            raise SkymailLookupError(payload.get("message") or "Skymail login returned an unsuccessful response.")
+            raise SkymailLookupError(
+                payload.get("message")
+                or "Skymail login returned an unsuccessful response."
+            )
 
         jti = payload.get("data", {}).get("jti")
         if not jti:
@@ -140,7 +165,9 @@ class SkymailClient:
             ]
         )
         secret = base64.b64decode(secret_base64)
-        signature = hmac.new(secret, signing_input.encode("ascii"), hashlib.sha256).digest()
+        signature = hmac.new(
+            secret, signing_input.encode("ascii"), hashlib.sha256
+        ).digest()
         return f"{signing_input}.{SkymailClient._base64url(signature)}"
 
     @staticmethod

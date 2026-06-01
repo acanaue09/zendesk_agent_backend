@@ -21,7 +21,9 @@ CONTACT_PATTERN = re.compile(
     r"(?:\r?\n)+\s*Email:\s*(?P<email>[^\r\n]*)",
     re.IGNORECASE,
 )
-SKYMAIL_GB_PATTERN = re.compile(r"\bSkyMail\b.*?\b\d+\s*GB\b", re.IGNORECASE | re.DOTALL)
+SKYMAIL_GB_PATTERN = re.compile(
+    r"\bSkyMail\b.*?\b\d+\s*GB\b", re.IGNORECASE | re.DOTALL
+)
 
 
 @dataclass(frozen=True)
@@ -55,14 +57,19 @@ def has_skymail_gb(text: str) -> bool:
     return bool(SKYMAIL_GB_PATTERN.search(text))
 
 
-def find_activation_contacts(client: ZendeskClient | None = None) -> list[ActivationContact]:
+def find_activation_contacts(
+    client: ZendeskClient | None = None,
+) -> list[ActivationContact]:
     zendesk = client or ZendeskClient()
     contacts: list[ActivationContact] = []
 
     for ticket in zendesk.search_open_activation_tickets():
         ticket_id = int(ticket["id"])
         texts = [str(ticket.get("description") or "")]
-        texts.extend(get_comment_text(comment) for comment in zendesk.get_ticket_comments(ticket_id))
+        texts.extend(
+            get_comment_text(comment)
+            for comment in zendesk.get_ticket_comments(ticket_id)
+        )
         full_text = "\n".join(texts)
 
         if has_skymail_gb(full_text):
@@ -110,7 +117,9 @@ def monitor_activation_contacts(
         cycles += 1
         sleep(interval_seconds)
         contacts = find_activation_contacts(zendesk)
-        new_contacts = [contact for contact in contacts if contact.ticket_id not in seen_ticket_ids]
+        new_contacts = [
+            contact for contact in contacts if contact.ticket_id not in seen_ticket_ids
+        ]
         seen_ticket_ids.update(contact.ticket_id for contact in contacts)
 
         if not new_contacts:

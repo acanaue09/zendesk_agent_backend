@@ -11,7 +11,9 @@ from src.app.integrations.skymail import SkymailClient
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Consulta cliente Skymail sem expor credenciais.")
+    parser = argparse.ArgumentParser(
+        description="Consulta cliente Skymail sem expor credenciais."
+    )
     parser.add_argument("customer_id", type=int)
     args = parser.parse_args()
 
@@ -19,7 +21,7 @@ def main() -> None:
     customer = client.get_customer(args.customer_id)
     customer_type = client.identify_customer_type(customer)
 
-    print(f"STATUS: OK")
+    print("STATUS: OK")
     print(f"CLIENT_ID: {args.customer_id}")
     print(f"CLIENT_NAME: {customer.get('name', '')}")
     print(f"CLIENT_STATUS: {customer.get('client_status', '')}")
